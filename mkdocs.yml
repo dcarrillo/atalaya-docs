@@ -58,5 +58,6 @@ nav:
   - Configuration: configuration.md
   - Regional Monitoring: regional-monitoring.md
   - Maintenance Windows: maintenance-windows.md
+  - Incident Timeline: incident-timeline.md
   - Secret Management: secret-management.md
   - Data Retention: data-retention.md

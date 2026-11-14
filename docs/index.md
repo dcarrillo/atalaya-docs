@@ -32,6 +32,7 @@ Asia Pacific, and more — using Durable Objects pinned to a Cloudflare edge loc
 - Dark and light mode
 - Basic auth or public access
 - Custom banner image support with optional clickable link
+- Configurable incident timeline
 
 ## Architecture at a glance
 

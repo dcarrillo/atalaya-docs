@@ -140,3 +140,19 @@ Replace the title text with an image:
 STATUS_BANNER_URL = "https://example.com/banner.png"
 STATUS_BANNER_LINK = "https://example.com"   # optional
 ```
+
+### Incident timeline
+
+Add an optional top-level `incidents` list to show a manual timeline below the status summary:
+
+```yaml
+incidents:
+  - time: '2026-11-14T10:30:00Z'
+    description: 'Elevated latency on the API gateway.'
+  - time: '2026-11-13T08:00:00Z'
+    description: 'Scheduled database maintenance.'
+```
+
+`time` must be ISO 8601 UTC with a trailing `Z`, and `description` must be non-empty. Entries are
+sorted newest first and displayed in the viewer's local time zone. See
+[Incident Timeline](incident-timeline.md) for validation rules and behavior.
