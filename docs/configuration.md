@@ -1,8 +1,7 @@
 # Configuration
 
-Everything lives in `wrangler.toml`, inside the `MONITORS_CONFIG` variable (a YAML string
-embedded in the TOML file). There is no separate config file — Cloudflare Workers pull their
-configuration from `wrangler.toml` at deploy time.
+Monitor and alert definitions live in `MONITORS_CONFIG`, a YAML string embedded in `wrangler.toml`.
+Worker bindings and deployment-wide variables are configured directly in the TOML file.
 
 ## Global settings
 
@@ -82,7 +81,11 @@ setting your own `User-Agent` header overrides the default.
 
 ## Alerts
 
-Alerts are defined as a top-level array. Right now only webhooks work.
+Define named alerts in the top-level `alerts` array in `MONITORS_CONFIG`. A monitor's `alerts`
+list references those names. A monitor can use both webhooks and email, for example
+`alerts: ['slack', 'ops-email']`.
+
+### Webhooks
 
 ```yaml
 alerts:
@@ -96,18 +99,73 @@ alerts:
       {"text": "{{monitor.name}} is {{status.current}}"}
 ```
 
-Template variables available in `body_template`:
+### Email alerts
 
-- `{{event}}` — type of alert event
+Email alerts use [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/).
+On Workers Free, sending to verified destination addresses is free. Cloudflare's
+[rate and burst limits](https://developers.cloudflare.com/email-service/platform/limits/) still apply.
+
+1. In the Cloudflare dashboard, go to **Compute → Email Service → Email Sending** and
+   [onboard the domain](https://developers.cloudflare.com/email-service/configuration/domains/)
+   you want to send from. Outbound sending does not require an inbound forwarding rule or a move
+   from your existing inbound mail provider.
+2. In the same Cloudflare account, go to **Compute → Email Service → Email Routing → Destination
+   Addresses**. [Add each recipient](https://developers.cloudflare.com/email-service/configuration/destination-addresses/)
+   and have them click **Verify email address** in Cloudflare's verification email before using
+   the address in Atalaya.
+3. In `wrangler.toml`, add the `EMAIL` binding as a top-level block.
+
+    ```toml
+    [[send_email]]
+    name = "EMAIL"
+    ```
+
+4. Add an email entry to the existing `alerts` array inside `MONITORS_CONFIG`, then add its name
+   to each monitor that should send it:
+
+    ```yaml
+    alerts:
+      - name: 'ops-email'
+        type: email
+        from: 'alerts@example.com'
+        to: ['ops@example.com', 'oncall@example.com']
+        subject_template: '[Atalaya] {{monitor.name}}: {{event}}'
+        body_template: |
+          {{monitor.name}} reported {{status.current}} at {{check.timestamp}}.
+
+    monitors:
+      - name: 'api-health'
+        target: 'https://api.example.com/health'
+        alerts: ['ops-email']
+    ```
+
+Each email alert requires `from`, a single full address on an onboarded sending domain. Alerts
+can use different senders. `to` accepts one address or a non-empty list. Both templates are
+required. The rendered subject must be a single line, and the body is sent as plain text. Atalaya
+sends separate messages to each recipient on outage and recovery. Delivery is best effort:
+Atalaya tries the remaining recipients if one send fails and does not retry failed sends.
+
+For a first deployment, trigger an outage and recovery on a test monitor and check a verified
+inbox. If an alert is missing, check the Worker logs for configuration or send errors, then check
+the Cloudflare **Email Sending** activity log for the delivery outcome. An accepted send does not
+guarantee inbox delivery.
+
+### Template variables
+
+Webhooks use these variables in `body_template`. Email alerts use the same variables in
+`subject_template` and `body_template`, with plain-text substitution. To include raw check errors
+or monitor targets, make sure they are safe to share with the recipients.
+
+- `{{event}}` — `monitor.down` or `monitor.recovery`
 - `{{monitor.name}}`, `{{monitor.type}}`, `{{monitor.target}}`
-- `{{status.current}}`, `{{status.previous}}`, `{{status.consecutive_failures}}`,
+- `{{status.current}}`, `{{status.previous}}`, `{{status.emoji}}`, `{{status.consecutive_failures}}`,
   `{{status.last_status_change}}`, `{{status.downtime_duration_seconds}}`
 - `{{check.error}}`, `{{check.timestamp}}`, `{{check.response_time_ms}}`,
   `{{check.attempts}}`
 
 !!! note "Template vs. secret syntax"
-    `{{var}}` is for alert body templates (resolved per-alert).
-    `${VAR}` is for secrets (resolved at startup). Do not mix them up.
+    `{{var}}` is substituted when Atalaya renders an alert template.
+    `${VAR}` is substituted from the Worker environment when Atalaya reads the configuration.
 
 ## Status page
 

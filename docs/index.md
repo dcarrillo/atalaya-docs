@@ -24,6 +24,9 @@ Any monitor can run from a specific geographic region — Western Europe, Easter
 Asia Pacific, and more — using Durable Objects pinned to a Cloudflare edge location. See
 [Regional Monitoring](regional-monitoring.md) for the full list of regions and configuration.
 
+Monitors can send outage and recovery [alerts](configuration.md#alerts) through webhooks,
+plain-text email, or both.
+
 ## What the status page shows
 
 - Current status of every monitor
