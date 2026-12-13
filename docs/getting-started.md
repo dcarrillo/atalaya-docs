@@ -41,6 +41,9 @@
     from the example file are present. The status page is off by default — see the configuration
     docs to turn it on.
 
+    For email notifications, follow the [email alert setup](configuration.md#email-alerts) to
+    onboard a sending domain, verify recipients, and configure the Worker binding and alert sender.
+
 6.  Deploy:
 
     ```bash
