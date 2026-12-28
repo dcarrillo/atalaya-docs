@@ -41,6 +41,9 @@
     from the example file are present. The status page is off by default — see the configuration
     docs to turn it on.
 
+    SSL certificate monitors run on a dedicated daily cron, so keep the `"15 3 * * *"` entry in
+    `[triggers] crons` when you upgrade an existing `wrangler.toml`.
+
     For email notifications, follow the [email alert setup](configuration.md#email-alerts) to
     onboard a sending domain, verify recipients, and configure the Worker binding and alert sender.
 

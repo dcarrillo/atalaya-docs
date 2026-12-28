@@ -19,10 +19,12 @@ Live instance: [uptime.ifconfig.es](https://uptime.ifconfig.es/)
 - HTTP and HTTPS endpoints — status code, response body assertions, custom headers
 - TCP services — simple connection check on any port
 - DNS records — verify expected values for A, AAAA, CNAME, and other record types
+- TLS certificates — expiry warnings via the Domainee API
 
-Any monitor can run from a specific geographic region — Western Europe, Eastern North America,
-Asia Pacific, and more — using Durable Objects pinned to a Cloudflare edge location. See
-[Regional Monitoring](regional-monitoring.md) for the full list of regions and configuration.
+HTTP, TCP, and DNS monitors can run from a specific geographic region — Western Europe, Eastern
+North America, Asia Pacific, and more — using Durable Objects pinned to a Cloudflare edge
+location. See [Regional Monitoring](regional-monitoring.md) for the full list of regions and
+configuration.
 
 Monitors can send outage and recovery [alerts](configuration.md#alerts) through webhooks,
 plain-text email, or both.

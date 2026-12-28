@@ -18,6 +18,10 @@ runs the check from there, and returns the result. The Durable Object is torn do
 If the regional check fails, the Worker falls back to running the check from its own default
 region.
 
+!!! note
+    SSL certificate monitors (`type: ssl`) do not support regional execution. They always check
+    through the Domainee API and ignore `region`.
+
 ## Valid region codes
 
 | Code | Region |

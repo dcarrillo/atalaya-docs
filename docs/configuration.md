@@ -79,6 +79,37 @@ setting your own `User-Agent` header overrides the default.
   alerts: ['default']
 ```
 
+### SSL certificate
+
+```yaml
+- name: 'example-cert'
+  type: ssl
+  target: 'https://example.com'      # URL or bare hostname
+  port: 443                          # optional, default 443
+  warn_days_before_expiry: 14        # optional, default 14
+  retries: 0
+  failure_threshold: 1
+  alerts: ['default']
+```
+
+SSL monitors check the TLS certificate served by `target` through the free
+[Domainee](https://domainee.dev/free-apis/ssl-certificate-checker) API. A certificate that has
+expired, or that expires within `warn_days_before_expiry` days, marks the monitor **down**; a
+certificate with more time remaining is **up**. Expiry details are included in the alert
+`{{check.error}}` value.
+
+Certificate checks run once per day on a dedicated cron (`15 3 * * *`), independently of the
+every-minute HTTP, TCP, and DNS checks. Make sure `wrangler.toml` includes the daily cron:
+
+```toml
+[triggers]
+crons = ["* * * * *", "0 * * * *", "15 3 * * *"]
+```
+
+`region` is not supported for SSL monitors. If the Domainee API itself is unreachable or returns
+an error, the check is skipped instead of marking the monitor down, so a temporary provider outage
+does not trigger false alerts. The free API allows 30 requests per minute and 500 per day per IP.
+
 ## Alerts
 
 Define named alerts in the top-level `alerts` array in `MONITORS_CONFIG`. A monitor's `alerts`
