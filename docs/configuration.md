@@ -84,8 +84,8 @@ setting your own `User-Agent` header overrides the default.
 ```yaml
 - name: 'example-cert'
   type: ssl
-  target: 'https://example.com'      # URL or bare hostname
-  port: 443                          # optional, default 443
+  target: 'https://example.com'      # URL or bare hostname (optional :port)
+  port: 443                          # optional; defaults to target port, else 443
   warn_days_before_expiry: 14        # optional, default 14
   retries: 0
   failure_threshold: 1
